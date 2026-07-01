@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学の苦手の根本診断</title>
+  <style>
+    :root {
+      --bg: #f7f8fc;
+      --card: #ffffff;
+      --ink: #1f2a44;
+      --sub: #5f6b85;
+      --line: #dbe2f0;
+      --accent: #4967f5;
+      --accent2: #22a06b;
+      --warn: #d97706;
+      --danger: #c2410c;
+      --shadow: 0 12px 32px rgba(32, 56, 117, 0.10);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 45%, #f9fbff 100%);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #4b6bff 0%, #6f87ff 55%, #85c8ff 100%);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+    }
+    .hero p {
+      margin: 0;
+      line-height: 1.75;
+      opacity: 0.96;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(219, 226, 240, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .section-title span {
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .meta label {
+      display: block;
+      font-size: 13px;
+      color: var(--sub);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .meta input, .meta select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .hint {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.7;
+      background: #f7f9ff;
+      border: 1px dashed #c8d6ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fcfdff;
+    }
+    .qhead {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+    .qnum {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #edf1ff;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .qtext {
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 600;
+    }
+    .qmeta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .scale label {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      background: white;
+      cursor: pointer;
+      transition: 0.18s ease;
+      font-size: 13px;
+      user-select: none;
+    }
+    .scale input { display: none; }
+    .scale label.active {
+      border-color: var(--accent);
+      background: #eef2ff;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .side-stack { display: grid; gap: 20px; }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pill {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #f3f6ff;
+      color: #3c4e84;
+      font-size: 12px;
+      border: 1px solid #dce5ff;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .primary { background: var(--accent); color: white; }
+    .primary:hover { filter: brightness(1.03); }
+    .secondary { background: #edf2ff; color: var(--accent); }
+    .ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+    .result-box {
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .result-box h3 { margin: 0 0 10px; font-size: 18px; }
+    .top-type {
+      border-left: 5px solid var(--accent);
+      padding: 12px 14px;
+      background: #f5f8ff;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .mini-table th, .mini-table td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px 6px;
+      vertical-align: top;
+    }
+    .bar {
+      width: 100%;
+      height: 10px;
+      background: #edf1fb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7b92ff, #4b6bff);
+      width: 0;
+    }
+    .todo li, .comments li {
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+    .foot {
+      margin-top: 24px;
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: white;
+      background: var(--accent2);
+      margin-left: 8px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      display: block;
+      margin: 0 auto;
+    }
+    .teacher-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .teacher-note {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+    .record-count {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .record-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .record-grid .result-box {
+      margin-bottom: 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+      .meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>数学の苦手の根本診断</h1>
+      <p>中間テスト後の振り返り用アプリです。点数だけでは見えない「つまずきの型」を、<strong>概念理解・表現変換・自己調整・学習習慣・援助要請・不安/自己効力感</strong>の6領域で診断します。</p>
+    </section>
+
+    <div class="grid">
+      <main class="card">
+        <div class="section-title">
+          <h2>回答フォーム</h2>
+          <span>0〜3の4件法で回答</span>
+        </div>
+
+        <div class="hint">
+          <strong>設問に答えて「診断する」を押す</strong>だけで結果が出ます。<br>
+          直近2週間の自分について答えます。迷ったら「その場面、実際に何回あったか」で決めます。これは評価ではなく、<strong>次に直す1か所をはっきりさせるため</strong>の診断です。<br>
+          0 = ない / 1 = たまにある / 2 = わりとある / 3 = ほぼ毎回
+        </div>
+
+        <div id="questions"></div>
+
+        <div class="actions">
+          <button class="primary" id="diagnoseBtn">診断する</button>
+          <button class="secondary" id="sampleBtn">サンプル入力</button>
+          <button class="ghost" id="resetBtn">リセット</button>
+        </div>
+      </main>
+
+      <aside class="side-stack">
+        <section class="card">
+          <div class="section-title">
+            <h2>診断結果</h2>
+            <span id="statusText">未診断</span>
+          </div>
+          <div id="resultArea">
+            <div class="result-box">
+              <h3>使い方</h3>
+              <p>左の設問に回答して「診断する」を押すと、上位2タイプ・領域別の強弱・次の1週間でやることが表示されます。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>診断領域</h2>
+            <span>研究知見ベース</span>
+          </div>
+          <div class="pill-row">
+            <div class="pill">A 概念理解</div>
+            <div class="pill">B 表現変換</div>
+            <div class="pill">C 自己調整</div>
+            <div class="pill">D 学習習慣</div>
+            <div class="pill">E 援助要請</div>
+            <div class="pill">F 不安・自己効力感</div>
+          </div>
+          <div class="foot">
+            項目は、自己調整学習、数学不安、概念理解、援助要請、問題解決診断に関する研究知見を踏まえて構成しています。結果は指導の手がかりであり、固定的な能力判定ではありません。
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { id: 1, text: '公式は使えるが、意味は説明できない', domain: 'A', label: '概念理解' },
+      { id: 2, text: '問題が少し変わると、手が止まる', domain: 'A', label: '概念理解' },
+      { id: 3, text: '用語・記号を雰囲気で使うことがある', domain: 'A', label: '概念理解' },
+      { id: 4, text: '定義や条件を、数式や自分の言葉で表せない', domain: 'A', label: '概念理解' },
+      { id: 5, text: '文章題で、何を x と置くか迷う', domain: 'B', label: '表現変換' },
+      { id: 6, text: '文を式・表・グラフに直せず止まる', domain: 'B', label: '表現変換' },
+      { id: 7, text: '傾きや切片の「意味」が言えない', domain: 'B', label: '表現変換' },
+      { id: 8, text: '表・式・グラフを行き来できない', domain: 'B', label: '表現変換' },
+      { id: 9, text: '解く前に作戦を立てない', domain: 'C', label: '自己調整' },
+      { id: 10, text: '解いている途中で、今のやり方で合っているか確かめない', domain: 'C', label: '自己調整' },
+      { id: 11, text: '丸付けして終わり、原因を見ない', domain: 'C', label: '自己調整' },
+      { id: 12, text: 'ミスを分類せず放置する', domain: 'C', label: '自己調整' },
+      { id: 13, text: 'ワークが1周終わらない単元がある', domain: 'D', label: '学習習慣' },
+      { id: 14, text: '宿題を後回しにする', domain: 'D', label: '学習習慣' },
+      { id: 15, text: '解説を読んで終わり、自力で解き直さない', domain: 'D', label: '学習習慣' },
+      { id: 16, text: 'テスト前、解くより見る時間が長い', domain: 'D', label: '学習習慣' },
+      { id: 17, text: 'わからなくても質問しない', domain: 'E', label: '援助要請' },
+      { id: 18, text: 'ヒントより答えを聞きたくなる', domain: 'E', label: '援助要請' },
+      { id: 19, text: '説明を聞き切る前に解き始める', domain: 'E', label: '援助要請' },
+      { id: 20, text: '自分の考えを人に説明するのが不安で、つい避けてしまう', domain: 'E', label: '援助要請' },
+      { id: 21, text: 'テスト前、不安で頭が固まる', domain: 'F', label: '不安・自己効力感' },
+      { id: 22, text: '数学はセンスで決まると思う', domain: 'F', label: '不安・自己効力感' },
+      { id: 23, text: '詰まるとすぐあきらめる', domain: 'F', label: '不安・自己効力感' },
+      { id: 24, text: '数学はやっても伸びないと思う', domain: 'F', label: '不安・自己効力感' },
+      { id: 25, text: '問題に合わせて勉強法を変えられない', domain: 'C', label: '自己調整' },
+      { id: 26, text: '新しい解き方を習ったとき、それを「どんな問題で使うのか」まで考えない', domain: 'A', label: '概念理解' },
+      { id: 27, text: '勉強中、手は動くが頭は動いていない', domain: 'C', label: '自己調整' },
+      { id: 28, text: '解き直しても同じミスをくり返す', domain: 'C', label: '自己調整' }
+    ];
+
+    const domainInfo = {
+      A: { name: '概念理解', color: '#4b6bff', max: 15 },
+      B: { name: '表現変換', color: '#5e8ef7', max: 12 },
+      C: { name: '自己調整', color: '#22a06b', max: 21 },
+      D: { name: '学習習慣', color: '#f59e0b', max: 12 },
+      E: { name: '援助要請', color: '#8b5cf6', max: 12 },
+      F: { name: '不安・自己効力感', color: '#ef4444', max: 12 }
+    };
+
+    const profiles = {
+      A: {
+        title: '手順だけ先行型',
+        summary: '解き方そのものはある程度追えていても、「なぜこの式になるのか」「どんな条件でこの考え方を使うのか」がまだ十分につながっていない傾向です。つまり、力がないというより、手順と意味の結びつきが少し弱い状態です。ここがつながると、初見に近い問題や少し形を変えた問題でも安定しやすくなります。',
+        actions: [
+          '今日：テストの間違いを1問選び、正解を写す前に各行の横へ「この式の意味」を5語以内で書く。',
+          '明日：正答例を1問だけ読み、別解があるか・どちらが短いかを比べる。',
+          '次の演習：類題を1題、無言で解かず、1行ごとに「何を使ったか」を声に出して解く。',
+          '週末：公式を1つ選び、「意味・使う条件・使えない例」を3行で書く。'
+        ]
+      },
+      B: {
+        title: '文章→式で止まる型',
+        summary: '計算力そのものより前に、文章・表・グラフを数式へ読み替える段階で負荷がかかりやすい傾向です。問題を読むとすぐに式へ飛びたくなる一方で、「何を文字で置くか」「どの関係を式にするか」が曖昧なまま進みやすい状態とも言えます。読み替えの手順が固まると、急に解きやすくなることが多いタイプです。',
+        actions: [
+          '今日：文章題を見たら最初に「x＝何か」「最後に求める量」を先に書く。',
+          '次の1題：数字に下線、関係語（多い・速い・割合）に丸をつけてから式を立てる。',
+          '明日：表→式→グラフを1題だけ往復する。量は1題でよい。',
+          '週末：傾き・切片が何を表すかを「1増えると何が何だけ増える」で言い直す。'
+        ]
+      },
+      C: {
+        title: '見切り発車型',
+        summary: '解き始めるスピードはあるのですが、その分だけ「作戦を立てる」「途中で確かめる」「間違い方を記録する」といった調整が抜けやすい傾向です。理解不足というより、考える力を点数につなげるための運転操作が少し粗くなっている状態に近いです。点検の型を固定すると、同じ力でも結果が安定しやすくなります。',
+        actions: [
+          '今日：解き始める前に必ず「使う単元」と「最初の1手」を1行書く。',
+          '演習中：3行進むごとに「条件OK / 計算OK / 求めるものOK」を指差し確認する。',
+          '丸付け後：誤答に「計算」「条件読み落とし」「方針ミス」のどれか1つだけタグを付ける。',
+          '明日：同じタグが付いた問題を1題だけ解き直し、直し方を1行で残す。'
+        ]
+      },
+      D: {
+        title: '解いたつもり型',
+        summary: '勉強していないというより、勉強した内容が「見た」「分かった気がする」で止まりやすい傾向です。ノートや解説を読む時間は取れていても、自力で再現する時間が足りないため、テスト場面で取り出しにくくなっている可能性があります。やり方を少し変えるだけで、手応えが出やすいタイプです。',
+        actions: [
+          '今日：ワークを1題だけ解き、解説を閉じて5分後にもう一度ノーヒントで再現する。',
+          '今週：毎日15分だけ数学。新問2題ではなく、昨日の1題をまず再現してから次へ進む。',
+          'テスト前：勉強時間を「見る2：解く8」にする。',
+          '週末：同じ単元の問題を並べず、前の単元の問題を1題混ぜる。'
+        ]
+      },
+      E: {
+        title: '聞けない・聞き方が雑型',
+        summary: '分からないときに一人で抱え込みやすい、あるいは急いで答えだけ確かめたくなりやすい傾向です。これは意欲がないというより、「どう聞けば理解が進むか」の型がまだ十分に身についていない状態と考えられます。質問の仕方が整うだけでも、理解の進み方はかなり変わります。',
+        actions: [
+          '次に質問するときは「ここまでは合っていると思う」「ここから分からない」の2文で始める。',
+          '答えは聞かず、「最初の1手だけください」と頼む。',
+          'ヒントをもらったら、必ず最初から自力で1回やり直す。',
+          '今週：1題だけ友達に説明する役をやる。'
+        ]
+      },
+      F: {
+        title: '不安で止まる型',
+        summary: 'できないから不安になるというより、不安が先に立って本来の力を出し切りにくくなっている傾向です。「自分には向いていないかも」「また止まるかも」という気持ちが、手を動かす前から少しブレーキになっている可能性があります。最初の成功体験を丁寧につくると、学習の流れが大きく改善しやすいタイプです。',
+        actions: [
+          '勉強の最初5分は、確実に解ける問題を2問だけ解く。',
+          '難問で止まったら3分だけ考え、解けなければ印を付けて次に進む。',
+          '終わりに「今日できたこと」を1行だけ書く。正答数でも途中式でもよい。',
+          'テスト前日は、新問を増やさず、解けた問題の再現だけをする。'
+        ]
+      }
+    };
+
+    const methodLibrary = {
+      worked_examples: {
+        title: 'お手本学習（正答例から学ぶ）',
+        term: 'Worked Example Effect（正答例効果）',
+        bestFor: '習ったばかりの単元で、解き方がまだ固まっていないとき',
+        why: '新しい内容では、いきなり全部を自力で解こうとするより、まず正しい解答例を1問じっくり読んで「どんな順番で・何をしているか」をつかむ方が、力がつきやすいことが分かっています。',
+        steps: [
+          'まず正しい解答例を1問だけ、行を追って読む',
+          '1行ごとに「ここでは何をしている?」を短く言葉にする',
+          'すぐに同じタイプの問題を1題、お手本を見ずに解いてみる'
+        ],
+        sourceLabel: 'Barbieri et al., 2023 メタ分析',
+        sourceUrl: 'https://www.danamillercotto.com/uploads/4/7/7/2/47725475/barbieri_et_al__2023__we_meta-analysis.pdf'
+      },
+      compare_methods: {
+        title: '解き方くらべ（2つの解法を見比べる）',
+        term: 'Comparison / Procedural Flexibility（解法の比較・柔軟性）',
+        bestFor: '同じ答えにたどり着く解き方が2通り以上ある単元',
+        why: '同じ問題を2通りの方法で並べて見比べると、「どんなときにどっちが速い・ラクか」が見えてきます。やり方を丸暗記するのではなく、その場で選べるようになるのが狙いです。',
+        steps: [
+          '同じ問題の別解を2つ並べて書く',
+          '同じ所・違う所を線で結んで見比べる',
+          '「次に似た問題が出たらどちらを使うか」を1文で書く'
+        ],
+        sourceLabel: 'Rittle-Johnson & Schneider レビュー',
+        sourceUrl: 'https://www.uni-trier.de/fileadmin/fb1/prof/PSY/PAE/Team/Schneider/RittleJohnsonSchneiderInPress.pdf'
+      },
+      spacing: {
+        title: '小分け学習（日にちを分けてくり返す）',
+        term: 'Spacing / Distributed Practice（分散学習）',
+        bestFor: '公式・典型題・計算手順を忘れにくくしたいとき',
+        why: '同じ量の勉強でも、1日にまとめてやるより、何日かに分けてくり返す方が忘れにくくなります。テスト直前の詰め込みより、こちらの方が本番で思い出しやすいです。',
+        steps: [
+          '今日1題解く',
+          '翌日、同じタイプを1題',
+          '3日後にもう1題、1週間後にもう1題'
+        ],
+        sourceLabel: 'Murray et al., 2025 メタ分析',
+        sourceUrl: 'http://www.aidanhorner.org/papers/Murrayetal_EdPsychReview_2025.pdf'
+      },
+      retrieval: {
+        title: '思い出し練習（何も見ずに思い出して書く）',
+        term: 'Retrieval Practice（想起練習）',
+        bestFor: '「見れば分かる」を「何も見なくても自分で書ける」に変えたいとき',
+        why: 'ノートや解説をもう一度読むより、いったん閉じて「何も見ずに思い出して書く」方が、覚えた内容がテスト本番でも出てきやすくなります。読み返しは“分かったつもり”になりやすく、思い出して書くと「どこが抜けているか」がその場で分かるのが利点です。',
+        steps: [
+          'まずノートと解説を閉じる（答えが手元にない状態をつくる）',
+          '何も見ずに、公式・定義・「最初の一手」を思い出して紙に書く',
+          '書き終わってからノートを開いて答え合わせし、ズレた所だけ直す'
+        ],
+        sourceLabel: 'Agarwal et al., 2021 システマティックレビュー / Murray et al., 2025',
+        sourceUrl: 'https://remix.berklee.edu/cgi/viewcontent.cgi?article=1008&context=faculty-works'
+      },
+      interleaving: {
+        title: '混ぜ練習（いろいろな問題を混ぜて解く）',
+        term: 'Interleaving（交互練習）',
+        bestFor: '問題を見て「どの解き方を使うか」を自分で選べるようにしたいとき',
+        why: '同じ種類の問題を続けて解くより、ちがう種類を混ぜて解く方が、テスト本番で力を発揮しやすいことが分かっています。「解き方を実行する」だけでなく、「どの解き方を選ぶか」も同時に練習できるのが利点です。',
+        steps: [
+          '二次関数だけ5題連続、はやめる',
+          '二次関数・図形・確率を1題ずつ混ぜて解く',
+          '各題のはじめに「これは何の問題か」を先に言ってから解く'
+        ],
+        sourceLabel: 'Rohrer et al., 2015 / 2014',
+        sourceUrl: 'https://files.eric.ed.gov/fulltext/ED557355.pdf'
+      },
+      error_analysis: {
+        title: 'まちがい分析（なぜ間違えたかを残す）',
+        term: 'Error Analysis（誤答分析）',
+        bestFor: '同じミスを何度もくり返してしまうとき',
+        why: '間違えた問題は、答えを書き直して終わりにせず「なぜ間違えたか」まで考えると、同じミスが減り、理解も深まります。',
+        steps: [
+          '間違えた答えを消さずに残す',
+          '原因を「計算ミス・条件の読み落とし・考え方ちがい」の3つから1つ選ぶ',
+          '正しい解き方の横に「次は何を確かめるか」を1行書く'
+        ],
+        sourceLabel: 'Frontiers in Education, 2022',
+        sourceUrl: 'https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2022.899288/full'
+      },
+      srl_cycle: {
+        title: '計画→確認→振り返りの3ステップ',
+        term: 'Self-Regulated Learning（自己調整学習）',
+        bestFor: '勉強はしているのに、なかなか点に結びつかないとき',
+        why: '勉強の前に「今日の目標」、途中で「合っているかの確認」、最後に「次に直す1点」を決める——この3つを毎回まわすと、同じ勉強時間でも点に結びつきやすくなります。',
+        steps: [
+          'はじめる前：今日の目標を1行で書く',
+          'とちゅう：3問ごとに、やり方が合っているか確かめる',
+          '最後：次に直す1点だけメモする'
+        ],
+        sourceLabel: 'Frontiers in Education, 2020',
+        sourceUrl: 'https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2020.00058/full'
+      },
+      help_seeking: {
+        title: '上手な質問の仕方',
+        term: 'Instrumental Help-Seeking（理解を進める援助要請）',
+        bestFor: '止まったときに、聞けない or 答えだけ聞いてしまうとき',
+        why: '分からないとき、答えをそのまま教わるより「ヒントをもらって自分で続ける」方が、力がつきやすいことが分かっています。',
+        steps: [
+          '質問の前に「ここまでは分かる」と一言いう',
+          '答えではなく「最初の一手」だけ聞く',
+          '聞いたあとは、最初から自力でやり直す'
+        ],
+        sourceLabel: 'Smalley 学位論文 / Frontiers 2020',
+        sourceUrl: 'https://au-east.erc.monash.edu.au/fpfiles/25542089/SmalleyRT_PhDThesis_MathematicsAndHelpSeeking.pdf'
+      }
+    };
+
+    const domainRecommendations = {
+      A: ['worked_examples', 'compare_methods', 'error_analysis'],
+      B: ['worked_examples', 'compare_methods', 'interleaving'],
+      C: ['srl_cycle', 'error_analysis', 'retrieval'],
+      D: ['spacing', 'retrieval', 'interleaving'],
+      E: ['help_seeking', 'worked_examples', 'srl_cycle'],
+      F: ['spacing', 'retrieval', 'srl_cycle']
+    };
+
+    const antiPatternLibrary = {
+      A: [
+        {
+          bad: '公式の形や手順だけを覚えて、「その公式が何を表すのか」「どんな条件のときに使えるのか」を確かめないまま問題を解いている',
+          term: 'Rote Procedure / Conceptual Deficit',
+          why: '公式は、意味と使いどころをセットで覚えると忘れにくく、応用も効きます。意味を抜きに形だけ覚えると、数字や設定が少し変わっただけの問題で「どの公式を使えばいいか」が分からなくなりがちです。',
+          fix: '公式を1つ覚えるたびに、ノートの端に「①何を表す式か」「②どんなときに使えるか」「③使えない例」を1行ずつ書き添える。たった3行ですが、定着と応用力がかなり変わります。',
+          sourceLabel: 'Rittle-Johnson & Schneider review',
+          sourceUrl: 'https://www.uni-trier.de/fileadmin/fb1/prof/PSY/PAE/Team/Schneider/RittleJohnsonSchneiderInPress.pdf'
+        },
+        {
+          bad: '習いたての単元でも、お手本（正しい解答例）を見ずに、いきなり全部を自分の力だけで解こうとして時間ばかりかかっている',
+          term: 'Ignoring Worked Examples',
+          why: '新しい内容では、まず正しい解答例を1問読んで「どんな順番で・何をしているか」をつかむ方が、自力で総当たりするより早く力がつくことが分かっています。自力で粘るのは、型をつかんだ後の方が効果的です。',
+          fix: '新しい単元は「お手本を1問じっくり読む → すぐ同じタイプを1問、お手本を見ずに解く」の順で始める。最初の1問だけはお手本に頼ってよい、と決めておくと取りかかりやすくなります。',
+          sourceLabel: 'Barbieri et al., 2023 meta-analysis',
+          sourceUrl: 'https://www.danamillercotto.com/uploads/4/7/7/2/47725475/barbieri_et_al__2023__we_meta-analysis.pdf'
+        }
+      ],
+      B: [
+        {
+          bad: '「今は二次関数の章だから二次関数の解き方だろう」と章の並びだけで解き方を決めてしまい、問題文そのものの特徴を読まずに手を動かしている',
+          term: 'Blocked Practice Dependence',
+          why: '同じ種類の問題ばかり続けて解いていると、「解き方を実行する力」はついても「どの解き方を選ぶか」を見分ける力は育ちません。テストでは単元がバラバラに出るので、選ぶ練習がそのまま得点につながります。',
+          fix: '1回の練習に、わざと違う単元の問題を2〜3問混ぜる。そして各問題のはじめに「これは何を求める問題か」を一言だけ声に出してから解き始める。',
+          sourceLabel: 'Rohrer et al., 2015 / 2014',
+          sourceUrl: 'https://files.eric.ed.gov/fulltext/ED557355.pdf'
+        },
+        {
+          bad: '文章題を読み終えた直後、「何を文字でおくか」「どんな関係を式にするか」を決めないまま、いきなり計算を始めてしまう',
+          term: 'Translation Failure',
+          why: '文章題では、文章から「変数・関係・式」を組み立てる段階が、計算そのものとは別の大事な技能です。ここを飛ばすと、計算がどれだけ速くて正確でも、そもそも正しい式にたどり着けません。',
+          fix: '計算を始める前に、必ず「①xは何か」「②最後に求める量は何か」「③数量どうしの関係は何か」の3つを書き出す。書いてから計算に入る、という順番を固定します。',
+          sourceLabel: 'Shute & Underwood diagnostic framework',
+          sourceUrl: 'https://myweb.fsu.edu/vshute/pdf/shute%202006_a.pdf'
+        }
+      ],
+      C: [
+        {
+          bad: '答え合わせをして「○か×か」を付けたところで勉強を終えてしまい、間違えた問題について「なぜ間違えたのか」を残していない',
+          term: 'No Error Analysis',
+          why: '間違いは、消して終わるより「原因・理由・直し方」まで残す方が、同じミスが減り、理解も深まります。×の数を数えるだけでは、次に何を直せばよいかが見えてきません。',
+          fix: '間違えた問題ごとに「計算ミス・条件の読み落とし・考え方ちがい」の3つから原因を1つ選んでタグを付ける。さらにその横に「次は何を確かめるか」を1行書き残す。',
+          sourceLabel: 'Frontiers in Education, 2022',
+          sourceUrl: 'https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2022.899288/full'
+        },
+        {
+          bad: 'はじめる前に「今日は何を・どこまでやるか」を決めず、終わった後も「次に何を直すか」を振り返らないまま、ただ問題を解いて終わっている',
+          term: 'Weak Self-Regulated Learning Cycle',
+          why: '同じ勉強時間でも、はじめの計画・途中の確認・終わりの振り返りをセットで回す人ほど、点に結びつきやすいことが分かっています。やりっぱなしだと、時間をかけたわりに身につきにくくなります。',
+          fix: 'はじめる前に「今日の目標」を1行、解いている途中は3問ごとに「やり方は合っているか」を確認、終わりに「次に直す1点」をメモする。この3つだけを毎回くり返す。',
+          sourceLabel: 'Frontiers in Education, 2020',
+          sourceUrl: 'https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2020.00058/full'
+        }
+      ],
+      D: [
+        {
+          bad: 'テストや提出の前日になって、何日分もの量を一度にまとめて解こうとする、いわゆる一夜漬けになっている',
+          term: 'Massed Practice / Cramming',
+          why: '同じ問題数でも、1日にまとめてやるより数日に分けてくり返す方が、忘れにくく本番でも思い出しやすくなります。前日の詰め込みは、その場では解けても数日後には抜けやすい方法です。',
+          fix: '同じタイプの問題3題を「今日1題・明日1題・3日後1題」のように分けて解く。1日にまとめてやらず、間をあけてくり返すのがコツです。',
+          sourceLabel: 'Murray et al., 2025 meta-analysis',
+          sourceUrl: 'http://www.aidanhorner.org/papers/Murrayetal_EdPsychReview_2025.pdf'
+        },
+        {
+          bad: 'ノートや解説を「読む・見る」時間は長い一方で、それを閉じて「何も見ずに自分で再現する」時間がほとんど取れていない',
+          term: 'Restudy Overuse',
+          why: '読み返すと「分かったつもり」になりやすいのですが、何も見ずに思い出して書くと「どこが抜けているか」がその場で分かり、定着も進みます。読むだけだと、本番で出てきにくくなります。',
+          fix: '見直しの最初の3分は、ノートと解説を閉じて、公式・定義・「最初の一手」を何も見ずに書き出す。書けなかった所だけ、後で見直して埋める。',
+          sourceLabel: 'Agarwal et al., 2021 systematic review',
+          sourceUrl: 'https://remix.berklee.edu/cgi/viewcontent.cgi?article=1008&context=faculty-works'
+        }
+      ],
+      E: [
+        {
+          bad: '解いていて分からない所が出ても、誰にも質問せず、一人で長い時間そのまま抱え込んでしまう',
+          term: 'Help-Seeking Avoidance',
+          why: '必要な場面で質問を避けると、分からない所がそのまま残り、後の単元にまで遅れが広がりやすくなります。質問することは、サボりではなく前に進むための手段です。',
+          fix: '質問の言い方を型にしておく。「ここまでは分かります」「ここから分かりません」の2文をセットで聞くと、相手も答えやすく、自分の理解の境目もはっきりします。',
+          sourceLabel: 'Smalley thesis',
+          sourceUrl: 'https://au-east.erc.monash.edu.au/fpfiles/25542089/SmalleyRT_PhDThesis_MathematicsAndHelpSeeking.pdf'
+        },
+        {
+          bad: '人に聞くとき、考え方やヒントではなく「答えそのもの」を教えてもらい、そのあと自分で解き直さずに終えてしまう',
+          term: 'Expedient Help-Seeking',
+          why: '答えを早く教わると、その場は進みますが、自分の力としては残りにくくなります。ヒントをもらって自分で続ける方が、次に似た問題が出たときに使えるようになります。',
+          fix: '聞くのは「答え」ではなく「最初の一手」だけにする。教わったあとは、その問題を最初から自分の力で1回解き直して、自分のものにする。',
+          sourceLabel: 'Smalley thesis / Frontiers 2020',
+          sourceUrl: 'https://au-east.erc.monash.edu.au/fpfiles/25542089/SmalleyRT_PhDThesis_MathematicsAndHelpSeeking.pdf'
+        }
+      ],
+      F: [
+        {
+          bad: '「できないかも」という不安がある状態で、最初から難しい問題に手を出してしまい、解けずに止まったまま時間が過ぎていく',
+          term: 'Avoidance Loop',
+          why: '重い問題からだと、最初のつまずきで「やっぱり無理だ」という気持ちが強まり、手が止まりやすくなります。先に小さな成功を作っておく方が、その後の集中が続きやすくなります。',
+          fix: '勉強のはじめの5分は、確実に解ける問題を2問だけ解いて「解けた」という感覚を作る。それから標準的な問題に進む、という順番にする。',
+          sourceLabel: 'Math anxiety and avoidance study',
+          sourceUrl: 'https://files.eric.ed.gov/fulltext/EJ1411511.pdf'
+        },
+        {
+          bad: '不安を打ち消そうとして、テスト前日に、まだ解いたことのない新しい問題をどんどん増やしてしまう',
+          term: 'Anxiety-Driven Cramming',
+          why: '不安が高いときは、量を増やしても一問あたりの理解は深まりにくく、かえって「できない問題」に出会って不安が増すことがあります。前日は、増やすより整える方が向いています。',
+          fix: '前日は新しい問題を増やさない。すでに解けた問題をもう一度再現し、公式・最初の一手を何も見ずに書く短い練習だけにとどめる。',
+          sourceLabel: 'Math anxiety study / Spacing meta-analysis',
+          sourceUrl: 'https://files.eric.ed.gov/fulltext/EJ1411511.pdf'
+        }
+      ]
+    };
+
+    const questionWrap = document.getElementById('questions');
+    const resultArea = document.getElementById('resultArea');
+    const statusText = document.getElementById('statusText');
+
+    function renderQuestions() {
+      questionWrap.innerHTML = questions.map(q => `
+        <div class="question">
+          <div class="qhead">
+            <div class="qnum">${q.id}</div>
+            <div>
+              <div class="qtext">${q.text}</div>
+              <div class="qmeta">領域：${q.label}</div>
+            </div>
+          </div>
+          <div class="scale" data-q="${q.id}">
+            ${['0 ない','1 たまにある','2 わりとある','3 ほぼ毎回'].map((label, i) => `
+              <label>
+                <input type="radio" name="q${q.id}" value="${i}" />
+                ${label}
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.scale').forEach(group => {
+        const labels = group.querySelectorAll('label');
+        labels.forEach(label => {
+          const input = label.querySelector('input');
+          input.addEventListener('change', () => {
+            labels.forEach(l => l.classList.remove('active'));
+            label.classList.add('active');
+          });
+        });
+      });
+    }
+
+    function getAnswers() {
+      const answers = {};
+      for (const q of questions) {
+        const checked = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (!checked) return null;
+        answers[q.id] = Number(checked.value);
+      }
+      return answers;
+    }
+
+    function levelText(pct) {
+      if (pct >= 70) return '高';
+      if (pct >= 45) return '中';
+      return '低';
+    }
+
+    function buildNarrative(topDomains) {
+      const first = profiles[topDomains[0]].title;
+      const second = profiles[topDomains[1]].title;
+      return `今回の結果を見ると、特に目立っていたのは「${first}」の傾向で、次に「${second}」の傾向が見られました。ただし、これは性格や能力を決めつけるものではなく、今の学び方の中で少し整えると伸びやすいポイントを示したものです。すべてを一気に直す必要はなく、まずは上位1〜2個の傾向に合わせて勉強法を調整するのがおすすめです。下のおすすめ勉強法は、数学学習の効果を検証した研究で支持された方法を優先して表示しています。`;
+    }
+
+    function getRecommendedMethods(topDomains) {
+      const ids = [];
+      topDomains.forEach(domain => {
+        (domainRecommendations[domain] || []).forEach(id => {
+          if (!ids.includes(id)) ids.push(id);
+        });
+      });
+      return ids.slice(0, 4).map(id => methodLibrary[id]);
+    }
+
+    function getAntiPatterns(topDomains) {
+      const items = [];
+      topDomains.forEach(domain => {
+        (antiPatternLibrary[domain] || []).forEach(item => items.push(item));
+      });
+      return items.slice(0, 4);
+    }
+
+    function diagnose() {
+      const answers = getAnswers();
+      if (!answers) {
+        alert('すべての設問に回答してください。');
+        return;
+      }
+
+      const scores = { A:0, B:0, C:0, D:0, E:0, F:0 };
+      questions.forEach(q => scores[q.domain] += answers[q.id]);
+
+      const domainRows = Object.entries(scores).map(([key, score]) => ({
+        key,
+        score,
+        max: domainInfo[key].max,
+        pct: Math.round(score / domainInfo[key].max * 100)
+      })).sort((a,b) => b.pct - a.pct);
+
+      const topDomains = domainRows.slice(0,2).map(r => r.key);
+
+      const todo = [...profiles[topDomains[0]].actions.slice(0,3), ...profiles[topDomains[1]].actions.slice(0,2)];
+      const recommendedMethods = getRecommendedMethods(topDomains);
+      const antiPatterns = getAntiPatterns(topDomains);
+      const commentList = topDomains.map(key => `<li><strong>${profiles[key].title}</strong>：${profiles[key].summary}</li>`).join('');
+      const methodsHtml = recommendedMethods.map(method => `
+        <div class="top-type">
+          <strong>${method.title}</strong><br>
+          <span style="font-size:12px;color:#475569;">専門用語：${method.term}</span><br>
+          <span style="font-size:13px;line-height:1.7;display:block;margin-top:6px;">向いている場面：${method.bestFor}</span>
+          <span style="font-size:13px;line-height:1.8;display:block;margin-top:6px;">根拠：${method.why}</span>
+          <span style="font-size:13px;line-height:1.8;display:block;margin-top:6px;">やり方：${method.steps.join(' → ')}</span>
+          <span style="font-size:12px;display:block;margin-top:8px;">出典：<a href="${method.sourceUrl}" target="_blank" rel="noopener noreferrer">${method.sourceLabel}</a></span>
+        </div>
+      `).join('');
+      const antiHtml = antiPatterns.map(item => `
+        <div class="top-type" style="border-left-color:#c2410c;background:#fff7f3;">
+          <strong>NG習慣：${item.bad}</strong><br>
+          <span style="font-size:12px;color:#7c2d12;">専門用語：${item.term}</span><br>
+          <span style="font-size:13px;line-height:1.8;display:block;margin-top:6px;">なぜダメか：${item.why}</span>
+          <span style="font-size:13px;line-height:1.8;display:block;margin-top:6px;">置き換え案：${item.fix}</span>
+          <span style="font-size:12px;display:block;margin-top:8px;">出典：<a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">${item.sourceLabel}</a></span>
+        </div>
+      `).join('');
+
+      resultArea.innerHTML = `
+        <div class="result-box">
+          <h3>あなたの診断 <span class="badge">上位2タイプ</span></h3>
+          <p>直近2週間の振り返り</p>
+          <div class="top-type"><strong>いちばん強く見られた傾向：</strong>${profiles[topDomains[0]].title}<br>${profiles[topDomains[0]].summary}</div>
+          <div class="top-type"><strong>次に見られた傾向：</strong>${profiles[topDomains[1]].title}<br>${profiles[topDomains[1]].summary}</div>
+          <p>${buildNarrative(topDomains)}</p>
+        </div>
+
+        <div class="result-box">
+          <h3>領域別スコア</h3>
+          <table class="mini-table">
+            <thead>
+              <tr><th>領域</th><th>状態</th><th>スコア</th></tr>
+            </thead>
+            <tbody>
+              ${domainRows.map(r => `
+                <tr>
+                  <td>${domainInfo[r.key].name}</td>
+                  <td>${levelText(r.pct)}</td>
+                  <td>
+                    ${r.score} / ${r.max}
+                    <div class="bar"><span style="width:${r.pct}%"></span></div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <canvas id="radarCanvas" width="420" height="420"></canvas>
+        </div>
+
+        <div class="result-box">
+          <h3>その傾向の人がやりがちな習慣</h3>
+          <p>ここでいう「NG」は、能力が低いという意味ではなく、学習効率が下がりやすい行動パターンという意味です。もし当てはまるものがあれば責める必要はなく、下の置き換え案に少しずつ変えていけば十分です。</p>
+          ${antiHtml}
+        </div>
+
+        <div class="result-box">
+          <h3>おすすめの勉強法（研究根拠つき）</h3>
+          <p>下は、今回の結果と相性がよさそうな方法です。すべてをやる必要はありません。まずは「これなら始められそう」と思うものを1つ選び、3〜4日続けてみるのがおすすめです。専門用語も併記しているので、必要なら教員・保護者との共有にも使えます。</p>
+          ${methodsHtml}
+        </div>
+
+        <div class="result-box">
+          <h3>今回の診断をどう読むか</h3>
+          <p>結果は「苦手の原因」を1つに決めるものではなく、今の勉強のどこを整えると伸びやすいかを見るための手がかりです。特に上位の傾向は、今後の勉強法を選ぶときの優先順位として見るのがおすすめです。</p>
+          <ul class="comments">${commentList}</ul>
+        </div>
+
+        <div class="result-box">
+          <h3>明日からの超具体ステップ</h3>
+          <p>上から順にやれば大丈夫です。全部やる必要はありません。まずは最初の2つだけ試して、続けられそうなら3つ目以降を足していく形がおすすめです。</p>
+          <ul class="todo">${todo.map(t => `<li>${t}</li>`).join('')}</ul>
+        </div>
+      `;
+
+      statusText.textContent = '診断済み';
+      drawRadar(domainRows);
+    }
+
+    function drawRadar(domainRows) {
+      const canvas = document.getElementById('radarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0,0,w,h);
+
+      const centerX = w / 2;
+      const centerY = h / 2 + 10;
+      const radius = 130;
+      const labels = ['概念理解','表現変換','自己調整','学習習慣','援助要請','不安・自己効力感'];
+      const keys = ['A','B','C','D','E','F'];
+      const pcts = keys.map(k => {
+        const row = domainRows.find(r => r.key === k);
+        return row ? row.pct / 100 : 0;
+      });
+
+      ctx.strokeStyle = '#d7e0f7';
+      ctx.fillStyle = '#5f6b85';
+      ctx.lineWidth = 1;
+      for (let step = 1; step <= 5; step++) {
+        const r = radius * (step / 5);
+        ctx.beginPath();
+        keys.forEach((_, i) => {
+          const angle = -Math.PI/2 + (Math.PI * 2 / keys.length) * i;
+          const x = centerX + Math.cos(angle) * r;
+          const y = centerY + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      keys.forEach((_, i) => {
+        const angle = -Math.PI/2 + (Math.PI * 2 / keys.length) * i;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        const lx = centerX + Math.cos(angle) * (radius + 24);
+        const ly = centerY + Math.sin(angle) * (radius + 24);
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.textAlign = lx < centerX - 20 ? 'right' : lx > centerX + 20 ? 'left' : 'center';
+        ctx.fillText(labels[i], lx, ly);
+      });
+
+      ctx.beginPath();
+      pcts.forEach((pct, i) => {
+        const angle = -Math.PI/2 + (Math.PI * 2 / keys.length) * i;
+        const x = centerX + Math.cos(angle) * radius * pct;
+        const y = centerY + Math.sin(angle) * radius * pct;
+        if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(75, 107, 255, 0.22)';
+      ctx.strokeStyle = '#4b6bff';
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+
+      pcts.forEach((pct, i) => {
+        const angle = -Math.PI/2 + (Math.PI * 2 / keys.length) * i;
+        const x = centerX + Math.cos(angle) * radius * pct;
+        const y = centerY + Math.sin(angle) * radius * pct;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#4b6bff';
+        ctx.fill();
+      });
+    }
+
+    function fillSample() {
+      const sample = {
+        1:2,2:2,3:1,4:2,5:1,6:1,7:1,8:1,9:3,10:2,11:3,12:3,13:2,14:2,15:3,16:2,17:1,18:1,19:2,20:1,21:1,22:1,23:2,24:1,25:2,26:1,27:2,28:3
+      };
+      questions.forEach(q => {
+        const input = document.querySelector(`input[name="q${q.id}"][value="${sample[q.id]}"]`);
+        if (input) {
+          input.checked = true;
+          input.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+
+    function resetAll() {
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.querySelectorAll('.scale label').forEach(el => el.classList.remove('active'));
+      resultArea.innerHTML = `
+        <div class="result-box">
+          <h3>使い方</h3>
+          <p>左の設問に回答して「診断する」を押すと、上位2タイプ・領域別の強弱・次の1週間でやることが表示されます。</p>
+        </div>`;
+      statusText.textContent = '未診断';
+    }
+
+    renderQuestions();
+    document.getElementById('diagnoseBtn').addEventListener('click', diagnose);
+    document.getElementById('sampleBtn').addEventListener('click', fillSample);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+  </script>
+</body>
+</html>
